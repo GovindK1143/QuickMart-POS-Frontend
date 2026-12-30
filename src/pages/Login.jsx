@@ -6,8 +6,6 @@ import {
   Store,
   Tag,
   Leaf,
-  Users,
-  UserRound,
   Mail,
   LockKeyhole,
   Eye,
@@ -17,9 +15,6 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../auth/AuthContext";
-
-const CUSTOMER_APP_URL =
-  import.meta.env.VITE_CUSTOMER_APP_URL || "http://localhost:5173";
 
 export default function Login() {
   const { user, login, busy } = useAuth();
@@ -34,26 +29,21 @@ export default function Login() {
     return <Navigate to="/dashboard" replace />;
   }
 
-  const openCustomerLogin = () => {
-    window.location.assign(`${CUSTOMER_APP_URL}/login`);
-  };
-
   async function submit(event) {
     event.preventDefault();
     setError("");
 
     try {
       const employee = await login(email.trim(), password);
+      const role = String(employee?.role || "").toUpperCase();
 
-      if (
-        !["ADMIN", "STORE_MANAGER", "STORE_EMPLOYEE"].includes(employee.role)
-      ) {
+      if (!["ADMIN", "STORE_MANAGER", "STORE_EMPLOYEE"].includes(role)) {
         throw new Error(
           "Your employee role is not permitted to access this workspace.",
         );
       }
 
-      // Dashboard selects the correct workspace using the authenticated role.
+      // Existing dashboard routing handles role-based workspace selection.
       navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(
@@ -67,17 +57,18 @@ export default function Login() {
   return (
     <main className="qm-auth-page">
       <div className="qm-auth-layout">
+        {/* LEFT: SUPERMARKET PROMOTIONAL SECTION */}
         <section className="qm-auth-promo">
           <div className="qm-auth-brand">
             <div className="qm-auth-brand-icon">
-              <ShoppingCart size={34} strokeWidth={2.5} />
+              <ShoppingCart size={53} strokeWidth={2.5} />
             </div>
 
             <div>
               <div className="qm-auth-brand-name">
                 Quick<span>Mart</span>
               </div>
-              <small>Grocery Ordering &amp; Delivery</small>
+              <small>Everything You Need, Just a QuickMart Away!</small>
             </div>
           </div>
 
@@ -85,17 +76,14 @@ export default function Login() {
             <span className="qm-auth-eyebrow">EMPLOYEE OPERATIONS</span>
 
             <h1>
-              Every Store.
+              Your Neighborhood
               <br />
-              One Smarter
+              Supermarket
               <br />
-              <span>Workspace.</span>
+              <span>Now Online!</span>
             </h1>
 
-            <p>
-              Manage store operations, serve customers faster and keep every
-              transaction moving with QuickMart.
-            </p>
+            <div className="qm-auth-pink-underline" />
 
             <div className="qm-auth-features">
               <div className="qm-auth-feature">
@@ -113,8 +101,8 @@ export default function Login() {
                   <Store />
                 </span>
                 <div>
-                  <b>In-Store POS</b>
-                  <small>Fast billing &amp; GST receipts</small>
+                  <b>In-Store Shopping (POS)</b>
+                  <small>Quick billing &amp; GST invoices</small>
                 </div>
               </div>
 
@@ -123,8 +111,8 @@ export default function Login() {
                   <Tag />
                 </span>
                 <div>
-                  <b>Store Performance</b>
-                  <small>Monitor everyday operations</small>
+                  <b>Great Offers</b>
+                  <small>Daily deals and discounts</small>
                 </div>
               </div>
 
@@ -133,55 +121,28 @@ export default function Login() {
                   <Leaf />
                 </span>
                 <div>
-                  <b>Inventory Control</b>
-                  <small>Store-specific stock management</small>
+                  <b>Fresh &amp; Quality Products</b>
+                  <small>Groceries, essentials and more</small>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="qm-auth-decoration qm-auth-decoration-one" />
-          <div className="qm-auth-decoration qm-auth-decoration-two" />
-
-          <div className="qm-auth-grocery-art" aria-hidden="true">
-            <span>🥬</span>
-            <span>🥕</span>
-            <span>🍅</span>
-            <span>🥦</span>
-            <span>🛒</span>
-          </div>
+          <div className="qm-auth-bottom-curve" />
         </section>
 
+        {/* RIGHT: EMPLOYEE LOGIN */}
         <section className="qm-auth-form-panel">
           <div className="qm-auth-card">
             <div className="qm-auth-card-brand">
-              <ShoppingCart size={36} />
+              <ShoppingCart size={53} strokeWidth={2.5} />
+
               <div>
                 <b>
                   Quick<span>Mart</span>
                 </b>
-                <small>Supermarket Platform</small>
+                <small>Everything You Need, Just a QuickMart Away!</small>
               </div>
-            </div>
-
-            <div className="qm-auth-tabs">
-              <button
-                type="button"
-                className="qm-auth-tab"
-                onClick={openCustomerLogin}
-              >
-                <UserRound size={18} />
-                Customer Login
-              </button>
-
-              <button
-                type="button"
-                className="qm-auth-tab active"
-                aria-current="page"
-              >
-                <Users size={18} />
-                Employee Login
-              </button>
             </div>
 
             <div className="qm-auth-heading">
@@ -250,6 +211,7 @@ export default function Login() {
 
               <button type="submit" className="qm-auth-submit" disabled={busy}>
                 {busy ? "Signing in..." : "Sign in securely"}
+
                 {!busy && <ArrowRight size={19} />}
               </button>
             </form>
@@ -263,13 +225,6 @@ export default function Login() {
             <div className="qm-auth-social-note">
               Employee access is provided by your QuickMart administrator. Your
               assigned store and permissions are verified after login.
-            </div>
-
-            <div className="qm-auth-register">
-              <span>Are you a customer?</span>
-              <button type="button" onClick={openCustomerLogin}>
-                Customer Login
-              </button>
             </div>
           </div>
         </section>
