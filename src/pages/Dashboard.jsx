@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Shell from "../components/Shell";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "../auth/useAuth";
 import { storeApi } from "../api/client";
 
 const number = (n) => new Intl.NumberFormat("en-IN").format(Number(n) || 0);
@@ -81,7 +81,7 @@ function Action({ to, icon: Icon, title, sub }) {
   );
 }
 
-function AdminDashboard({ user }) {
+function AdminDashboard() {
   const [data, setData] = useState({
     stores: [],
     employees: [],
@@ -570,7 +570,7 @@ function ManagerDashboard({ user }) {
 export default function Dashboard() {
   const { user } = useAuth();
 
-  if (user?.role === "ADMIN") return <AdminDashboard user={user} />;
+  if (user?.role === "ADMIN") return <AdminDashboard />;
   if (user?.role === "STORE_MANAGER") return <ManagerDashboard user={user} />;
 
   return (

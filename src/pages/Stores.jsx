@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useCreateDialog } from "./useCreateDialog";
 
 import {
   Plus,
@@ -32,44 +32,43 @@ const empty = {
 };
 
 export default function Stores() {
-  const [searchParams, setSearchParams] = useSearchParams();
-
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useCreateDialog();
   const [form, setForm] = useState(empty);
   const [saving, setSaving] = useState(false);
   const [query, setQuery] = useState("");
 
-  async function load() {
+  const [revision, setRevision] = useState(0);
+
+  function load() {
     setLoading(true);
     setError("");
-
-    try {
-      const data = await storeApi.list();
-      setRows(Array.isArray(data) ? data : []);
-    } catch (e) {
-      setError(
-        e.response?.data?.message ||
-          "Unable to load stores. Check ADMIN authorization and Store Service.",
-      );
-    } finally {
-      setLoading(false);
-    }
+    setRevision((current) => current + 1);
   }
 
   useEffect(() => {
-    load();
-  }, []);
-
-  // Opens the Add Store modal when triggered from the sidebar.
-  useEffect(() => {
-    if (searchParams.get("create") === "1") {
-      setShow(true);
-      setSearchParams({}, { replace: true });
+    let active = true;
+    async function fetchData() {
+      try {
+        const data = await storeApi.list();
+        if (!active) return;
+        setRows(Array.isArray(data) ? data : []);
+      } catch (e) {
+        if (!active) return;
+        setError(
+          e.response?.data?.message ||
+            "Unable to load stores. Check ADMIN authorization and Store Service.",
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
     }
-  }, [searchParams, setSearchParams]);
+
+    fetchData();
+    return () => { active = false; };
+  }, [revision]);
 
   function change(key, value) {
     setForm((current) => ({
@@ -93,7 +92,7 @@ export default function Stores() {
       setShow(false);
       setForm(empty);
 
-      await load();
+      load();
     } catch (e) {
       setError(
         e.response?.data?.message ||

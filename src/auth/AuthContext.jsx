@@ -1,6 +1,6 @@
-import {createContext,useContext,useMemo,useState} from "react";
-import {authApi,posApi} from "../api/client";
-const Ctx=createContext(null);
+import {useMemo,useState} from "react";
+import client, {authApi,posApi} from "../api/client";
+import { AuthContext } from "./useAuth";
 const read=()=>{try{return JSON.parse(localStorage.getItem("qm_employee_user")||"null")}catch{return null}};
 export function AuthProvider({children}){
  const [user,setUser]=useState(read);
@@ -27,7 +27,7 @@ export function AuthProvider({children}){
     }catch(error){
      ["qm_employee_access_token","qm_employee_refresh_token","qm_employee_user"].forEach(k=>localStorage.removeItem(k));
      const detail=error.response?.data?.message||error.message;
-     throw new Error(`Employee login succeeded, but store assignment could not be verified: ${detail}`);
+     throw new Error(`Employee login succeeded, but store assignment could not be verified: ${detail}`, {cause: error});
     }
    }
    localStorage.setItem("qm_employee_user",JSON.stringify(next));
@@ -37,11 +37,10 @@ export function AuthProvider({children}){
  };
  const logout=async()=>{
   const refreshToken=localStorage.getItem("qm_employee_refresh_token");
-  try{if(refreshToken)await import("../api/client").then(({default:client})=>client.post(`${import.meta.env.VITE_EMPLOYEE_AUTH_BASE_PATH||"/employee-auth"}/logout`,{refreshToken}));}catch{/* Local logout must still complete. */}
+  try{if(refreshToken)await client.post(`${import.meta.env.VITE_EMPLOYEE_AUTH_BASE_PATH||"/employee-auth"}/logout`,{refreshToken});}catch{/* Local logout must still complete. */}
   ["qm_employee_access_token","qm_employee_refresh_token","qm_employee_user"].forEach(k=>localStorage.removeItem(k));
   setUser(null);
  };
  const value=useMemo(()=>({user,busy,login,logout}),[user,busy]);
- return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+ return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-export const useAuth=()=>useContext(Ctx);

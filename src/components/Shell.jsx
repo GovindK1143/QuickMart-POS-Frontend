@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Menu, Search, Bell, ChevronDown, CircleHelp } from "lucide-react";
 
 import Sidebar from "./Sidebar";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "../auth/useAuth";
 
 export default function Shell({ title, subtitle, children }) {
   const [open, setOpen] = useState(false);

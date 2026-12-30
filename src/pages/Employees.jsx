@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useCreateDialog } from "./useCreateDialog";
 
 import {
   Plus,
@@ -26,13 +26,11 @@ const blank = {
 const pretty = (value) => String(value || "OTHER").replaceAll("_", " ");
 
 export default function Employees() {
-  const [searchParams, setSearchParams] = useSearchParams();
-
   const [rows, setRows] = useState([]);
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useCreateDialog();
   const [form, setForm] = useState(blank);
   const [storeId, setStoreId] = useState("");
   const [saving, setSaving] = useState(false);
@@ -40,47 +38,49 @@ export default function Employees() {
   const [storeFilter, setStoreFilter] = useState("ALL");
   const [roleFilter, setRoleFilter] = useState("ALL");
 
-  async function load() {
+  const [revision, setRevision] = useState(0);
+
+  function load() {
     setLoading(true);
     setError("");
-
-    try {
-      const [employeeData, storeData] = await Promise.all([
-        storeApi.listEmployees(),
-        storeApi.list(),
-      ]);
-
-      const employeeRows = Array.isArray(employeeData) ? employeeData : [];
-
-      const storeRows = Array.isArray(storeData) ? storeData : [];
-
-      setRows(employeeRows);
-      setStores(storeRows);
-
-      if (!storeId && storeRows.length) {
-        setStoreId(String(storeRows[0].id));
-      }
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to load employees or stores. Check ADMIN authorization.",
-      );
-    } finally {
-      setLoading(false);
-    }
+    setRevision((current) => current + 1);
   }
 
   useEffect(() => {
-    load();
-  }, []);
+    let active = true;
+    async function fetchData() {
+      try {
+        const [employeeData, storeData] = await Promise.all([
+          storeApi.listEmployees(),
+          storeApi.list(),
+        ]);
 
-  // Opens the Create Employee modal from the Super Admin sidebar.
-  useEffect(() => {
-    if (searchParams.get("create") === "1") {
-      setShow(true);
-      setSearchParams({}, { replace: true });
+        if (!active) return;
+        const employeeRows = Array.isArray(employeeData) ? employeeData : [];
+
+        const storeRows = Array.isArray(storeData) ? storeData : [];
+
+        setRows(employeeRows);
+        setStores(storeRows);
+
+        setStoreId((current) => {
+          if (storeRows.some((store) => String(store.id) === current)) return current;
+          return storeRows.length ? String(storeRows[0].id) : "";
+        });
+      } catch (err) {
+        if (!active) return;
+        setError(
+          err.response?.data?.message ||
+            "Unable to load employees or stores. Check ADMIN authorization.",
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
     }
-  }, [searchParams, setSearchParams]);
+
+    fetchData();
+    return () => { active = false; };
+  }, [revision]);
 
   async function submit(e) {
     e.preventDefault();
@@ -94,7 +94,7 @@ export default function Employees() {
       setShow(false);
       setForm(blank);
 
-      await load();
+      load();
     } catch (err) {
       setError(
         err.response?.data?.message ||

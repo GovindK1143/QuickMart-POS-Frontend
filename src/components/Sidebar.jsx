@@ -18,7 +18,7 @@ import {
   Plus,
   UserPlus,
 } from "lucide-react";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "../auth/useAuth";
 
 const admin = [
   ["Dashboard", "/dashboard", LayoutDashboard],

@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import { AuthProvider, useAuth } from "./auth/AuthContext";
+import { AuthProvider } from "./auth/AuthContext";
+import { useAuth } from "./auth/useAuth";
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -56,7 +57,7 @@ function RoutesView() {
         path="/pos"
         element={
           <Guard roles={["STORE_EMPLOYEE"]}>
-            <Pos />
+            <Pos key={user?.storeId} />
           </Guard>
         }
       />
