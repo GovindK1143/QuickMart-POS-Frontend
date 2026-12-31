@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../auth/useAuth";
+import {workspaces} from "../auth/workspace";
 
 export default function Login() {
   const { user, login, busy } = useAuth();
@@ -44,7 +45,7 @@ export default function Login() {
       }
 
       // Existing dashboard routing handles role-based workspace selection.
-      navigate("/dashboard", { replace: true });
+      navigate(workspaces[role].path, { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.message ||
