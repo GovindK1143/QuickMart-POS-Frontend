@@ -1,17 +1,7 @@
 /* QuickMart's storefront navy, berry and green across every employee workspace. */
 .q-shell,
 .q-dialog {
-  --qm-primary: #09318d;
-  --qm-accent: #e91e8c;
-  --qm-success: #078455;
-  --qm-background: #f5f7fc;
-  --qm-muted: #65738f;
-  --admin-green: var(--qm-primary);
-  --admin-green-dark: #062471;
-  --admin-ink: var(--ink);
-  --admin-border: var(--line);
-  --admin-muted: var(--qm-muted);
-  color: var(--ink);
+  color: var(--qm-text);
   font:
     14px/1.45 "DM Sans",
     Inter,
@@ -20,12 +10,13 @@
     sans-serif;
 }
 .q-shell {
+  --sidebar-width: 280px;
   min-height: 100vh;
   background: var(--qm-background);
 }
 .q-shell :is(button, a, input, select):focus-visible,
 .q-dialog :focus-visible {
-  outline: 3px solid #5689ed;
+  outline: 3px solid var(--qm-primary);
   outline-offset: 2px;
 }
 .q-side {
@@ -33,12 +24,13 @@
   flex-direction: column;
   position: fixed;
   inset: 0 auto 0 0;
-  width: 238px;
-  overflow: auto;
+  width: var(--sidebar-width);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 40;
   padding: 0 17px 14px;
-  background: white;
-  border-right: 1px solid var(--line);
+  background: var(--qm-white);
+  border-right: 1px solid var(--qm-border);
 }
 .q-brand,
 .q-brand a,
@@ -62,20 +54,20 @@
 }
 .q-brand {
   justify-content: space-between;
-  height: 77px;
-  min-height: 77px;
+  height: 76px;
+  min-height: 76px;
   padding: 0 8px;
 }
 .q-brand a {
   gap: 0;
-  color: var(--navy);
+  color: var(--qm-primary);
   font:
-    800 23px Manrope,
+    800 25px Manrope,
     system-ui;
   letter-spacing: -1px;
 }
 .q-brand a span {
-  color: var(--pink);
+  color: var(--qm-accent);
 }
 .q-brand i,
 .q-profile i,
@@ -90,16 +82,17 @@
   border-radius: 11px;
   width: 36px;
   height: 36px;
-  background: var(--navy);
-  color: white;
+  background: var(--qm-primary);
+  color: var(--qm-white);
   box-shadow: 0 4px 10px #09318d20;
 }
 .q-location {
-  padding: 13px 10px;
-  color: var(--navy);
+  padding: 14px;
+  gap: 12px;
+  color: var(--qm-primary);
   border-radius: 11px;
-  background: #f0f4ff;
-  font-size: 12px;
+  background: var(--qm-primary-soft);
+  font-size: 13px;
 }
 .q-location svg {
   flex: none;
@@ -119,33 +112,38 @@
   font-size: 11px;
   margin-top: 2px;
 }
+.q-side nav a svg,
+.q-bottom button svg {
+  flex-shrink: 0;
+}
 .q-side nav small {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.6px;
   text-transform: uppercase;
   margin: 26px 12px 9px;
-  color: #738099;
+  color: var(--qm-muted);
 }
 .q-side nav a,
 .q-bottom button {
-  padding: 12px 13px;
+  padding: 12px 15px;
   border-radius: 9px;
-  color: #4b5c79;
+  color: var(--qm-body);
   font-weight: 550;
-  font-size: 13.5px;
+  font-size: 14px;
   margin-bottom: 3px;
   gap: 12px;
 }
 .q-side nav a:hover,
 .q-bottom button:hover {
-  background: #f5f7fc;
+  background: var(--qm-primary-soft);
+  color: var(--qm-primary);
 }
 .q-side nav a.active {
-  background: #eaf0ff;
-  color: var(--navy);
-  font-weight: 750;
-  box-shadow: inset 3px 0 var(--navy);
+  background: var(--qm-primary);
+  color: var(--qm-white);
+  font-weight: 700;
+  box-shadow: inset 4px 0 var(--qm-accent);
 }
 .q-bottom {
   margin-top: auto;
@@ -160,17 +158,17 @@
 }
 .q-bottom button {
   width: 100%;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--qm-border);
   border-radius: 0;
 }
 .q-main {
-  margin-left: 238px;
+  margin-left: var(--sidebar-width);
   min-width: 0;
 }
 .q-top {
   height: 72px;
-  border-bottom: 1px solid var(--line);
-  background: white;
+  border-bottom: 1px solid var(--qm-border);
+  background: var(--qm-white);
   padding: 0 clamp(18px, 3vw, 52px);
   font-size: 13px;
 }
@@ -187,8 +185,8 @@
   color: var(--qm-success);
 }
 .q-profile i {
-  background: #fff0f8;
-  color: #b41267;
+  background: var(--qm-accent-soft);
+  color: var(--qm-accent-hover);
   width: 38px;
   height: 38px;
   font-size: 16px;
@@ -225,9 +223,10 @@
   font-family: Manrope, "Segoe UI", system-ui, sans-serif;
   margin: 0;
   font-weight: 780;
-  color: #122955;
+  color: var(--qm-text);
 }
 .q-title h1 {
+  color: var(--qm-primary);
   font-size: clamp(24px, 2vw, 31px);
   line-height: 1.24;
   letter-spacing: -1px;
@@ -273,23 +272,23 @@
 }
 .q-cta,
 .q-action {
-  color: white;
+  color: var(--qm-white);
   border: none;
-  background: var(--navy);
+  background: var(--qm-primary);
   box-shadow: 0 3px 8px #0b369219;
 }
 .q-cta {
-  background: #d9147e;
+  background: var(--qm-accent-hover);
   margin-top: 17px;
 }
 .q-btn {
-  border: 1px solid #dce3ef;
-  background: #fff;
-  color: #344a70;
+  border: 1px solid var(--qm-border);
+  background: var(--qm-white);
+  color: var(--qm-primary);
 }
 .q-link {
   padding: 0;
-  color: var(--navy);
+  color: var(--qm-primary);
   text-align: left;
   white-space: nowrap;
 }
@@ -314,8 +313,8 @@
   background: #d18d07;
 }
 .q-live.connected:before {
-  background: #13b87d;
-  box-shadow: 0 0 0 4px #ddf7ee;
+  background: var(--qm-success);
+  box-shadow: 0 0 0 4px var(--qm-success-soft);
 }
 .q-filters:empty {
   display: none;
@@ -328,17 +327,27 @@
   height: 38px;
   max-width: 100%;
   padding: 0 12px;
-  background: #fff;
-  border: 1px solid #d9e1ee;
+  background: var(--qm-white);
+  border: 1px solid var(--qm-input-border);
   border-radius: 9px;
-  color: #354867;
+  color: var(--qm-body);
 }
 .q-filters select {
-  max-width: 220px;
+  max-width: min(232px, 100%);
   cursor: pointer;
 }
+.q-report > .q-filters > select {
+  flex: 1 1 126px;
+  min-width: 0;
+}
+/* Make room for a specific store or cashier once one is selected. */
+@media (min-width: 761px) {
+  .q-report > .q-filters > select:has(option[value=""]:not(:checked)) {
+    flex-basis: 200px;
+  }
+}
 .q-filters select:hover {
-  border-color: var(--navy);
+  border-color: var(--qm-primary);
 }
 .q-search {
   display: flex;
@@ -351,7 +360,7 @@
   position: absolute;
   left: 11px;
 }
-.q-search input {
+.q-filters .q-search input {
   padding-left: 35px;
   width: 270px;
 }
@@ -367,9 +376,9 @@
 .q-box,
 .q-channels > div,
 .q-drawer-link {
-  background: white;
+  background: var(--qm-white);
   border-radius: 16px;
-  border: 1px solid #e2e7f2;
+  border: 1px solid var(--qm-border);
   box-shadow: 0 3px 9px #0a236004;
   min-width: 0;
   padding: 22px;
@@ -384,7 +393,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #4b5c79;
+  color: var(--qm-body);
   font-size: 13px;
   font-weight: 650;
 }
@@ -402,12 +411,12 @@
   width: 33px;
   height: 33px;
   border-radius: 10px;
-  background: #edf2ff;
-  color: var(--navy);
+  background: var(--qm-primary-soft);
+  color: var(--qm-primary);
 }
 .q-metric:first-child {
-  background: linear-gradient(112deg, #082d83, #1044b3);
-  color: #fff;
+  background: var(--qm-primary);
+  color: var(--qm-white);
   border-color: transparent;
 }
 .q-metric:first-child:after {
@@ -430,15 +439,15 @@
 }
 .q-metric:first-child i {
   background: #ffffff24;
-  color: white;
+  color: var(--qm-white);
 }
 .q-metric:nth-child(3) i {
-  background: #dcf8ee;
-  color: #078455;
+  background: var(--qm-success-soft);
+  color: var(--qm-success);
 }
 .q-metric:last-child i {
-  background: #ffedfa;
-  color: #c41775;
+  background: var(--qm-accent-soft);
+  color: var(--qm-accent);
 }
 .q-channels {
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
@@ -453,21 +462,21 @@
   border-radius: 12px;
 }
 .q-channels svg {
-  color: var(--navy);
+  color: var(--qm-primary);
 }
-.q-channels > div:nth-child(2) svg {
-  color: var(--pink);
+.q-channels [data-channel="ONLINE"] svg {
+  color: var(--qm-accent);
 }
 .q-channels b,
 .q-channels strong {
-  color: var(--ink);
+  color: var(--qm-text);
 }
 .q-channels strong {
   margin-left: auto;
   font-size: 17px;
 }
 .q-split {
-  grid-template-columns: minmax(0, 1.52fr) minmax(340px, 1fr);
+  grid-template-columns: minmax(0, 1.52fr) minmax(355px, 1fr);
 }
 .q-box .q-filters,
 .q-scroll {
@@ -483,7 +492,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dashed #dce3ee;
+  border-top: 1px dashed var(--qm-border);
 }
 .q-gridline small {
   position: absolute;
@@ -506,11 +515,11 @@
 .q-plot i {
   width: 65%;
   max-width: 41px;
-  background: #1545ae;
+  background: var(--qm-primary);
   border-radius: 5px 5px 0 0;
 }
 .q-plot button:is(:hover, :focus) i {
-  background: var(--pink);
+  background: var(--qm-accent);
 }
 .q-plot button small {
   position: absolute;
@@ -523,7 +532,7 @@
   width: 9px;
   height: 9px;
   border-radius: 3px;
-  background: #1545ae;
+  background: var(--qm-primary);
   margin-right: 6px;
 }
 .q-mix {
@@ -543,7 +552,7 @@
 .q-donut > div {
   width: 74%;
   height: 74%;
-  background: white;
+  background: var(--qm-white);
   border-radius: 50%;
   display: grid;
   place-content: center;
@@ -562,7 +571,7 @@
   font-size: 13px;
   gap: 3px;
   padding: 11px 0;
-  border-bottom: 1px solid #eff2f8;
+  border-bottom: 1px solid var(--qm-border);
 }
 .q-legend b {
   margin-left: auto;
@@ -599,27 +608,27 @@
   font-size: 11px;
   letter-spacing: 0.45px;
   text-transform: uppercase;
-  color: #60708c;
-  background: #f6f8fc;
+  color: var(--qm-muted);
+  background: var(--qm-background);
   font-weight: 700;
 }
 .q-scroll :is(th, td) {
   padding: 13px 15px;
 }
 .q-scroll td {
-  border-bottom: 1px solid #edf1f8;
+  border-bottom: 1px solid var(--qm-border);
 }
 .q-scroll tr:last-child td {
   border-bottom: 0;
   padding-bottom: 5px;
 }
 .q-scroll tr:hover td {
-  background: #f9fbff;
+  background: var(--qm-background);
 }
 .q-tag {
   padding: 4px 9px;
-  background: #ddf7ee;
-  color: #006b50;
+  background: var(--qm-success-soft);
+  color: var(--qm-success-text);
   border-radius: 7px;
   font-size: 11px;
   font-weight: 700;
@@ -646,8 +655,8 @@
   border-radius: 11px;
 }
 .q-drawer-link {
-  background: #e8f0ff;
-  color: var(--navy);
+  background: var(--qm-primary-soft);
+  color: var(--qm-primary);
   flex-wrap: wrap;
 }
 .q-drawer-link svg {
@@ -666,12 +675,12 @@
 }
 .q-dialog .q-flex button {
   padding: 0;
-  color: var(--ink);
+  color: var(--qm-text);
 }
 .q-dialog .q-line,
 .q-line {
   padding: 14px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--qm-border);
 }
 .q-dialog p,
 .q-dialog form,
@@ -697,25 +706,24 @@
 .q-dialog .q-action {
   width: 100%;
 }
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
   .q-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .q-split {
     grid-template-columns: minmax(0, 1fr) minmax(315px, 1fr);
   }
-  .q-side {
-    width: 216px;
-    padding-inline: 12px;
+  .q-shell {
+    --sidebar-width: 252px;
   }
-  .q-main {
-    margin-left: 216px;
+  .q-side {
+    padding-inline: 14px;
   }
 }
 @media (max-width: 1000px) {
   .q-side {
     transform: translateX(-100%);
-    width: 245px;
+    width: min(288px, calc(100vw - 40px));
     visibility: hidden;
   }
   .q-side.isOpen {
@@ -725,9 +733,15 @@
   .q-main {
     margin: 0;
   }
+  .q-brand {
+    padding-inline: 3px;
+  }
+  .q-brand a {
+    font-size: 22px;
+  }
   .q-menu {
     display: inline-flex;
-    color: var(--navy);
+    color: var(--qm-primary);
     padding: 2px;
   }
   .q-mask {
@@ -784,7 +798,8 @@
   .q-filters {
     gap: 7px;
   }
-  .q-filters select {
+  .q-filters select,
+  .q-report > .q-filters > select[aria-label] {
     max-width: 100%;
     min-width: 0;
     flex: 1 0 40%;
@@ -815,6 +830,9 @@
   }
 }
 @media (max-width: 400px) {
+  .q-shortcuts a svg {
+    display: none;
+  }
   .q-metric {
     padding: 11px;
   }
@@ -824,8 +842,8 @@
   .q-metric i {
     display: none;
   }
-  .q-plot button:nth-child(6n) small {
-    display: none;
+  .q-plot {
+    margin-left: 44px;
   }
 }
 @page qmReport {
@@ -899,24 +917,25 @@
   align-items: center;
   gap: 9px;
   padding: 14px;
-  background: white;
+  background: var(--qm-white);
   border-radius: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--qm-border);
   font-size: 13px;
-  color: #43577d;
+  color: var(--qm-body);
 }
 .q-shortcuts b {
   font:
     780 19px Manrope,
     system-ui;
-  color: var(--navy);
+  color: var(--qm-primary);
 }
 .q-shortcuts svg {
+  flex: none;
   margin-left: auto;
-  color: var(--navy);
+  color: var(--qm-primary);
 }
 .q-shortcuts a:hover {
-  border-color: #92afeb;
+  border-color: var(--qm-primary);
 }
 .receipt-line b {
   overflow-wrap: anywhere;
@@ -927,6 +946,7 @@
     grid-template-columns: 1fr 1fr;
   }
   .q-shortcuts a {
+    gap: 6px;
     padding: 10px;
     font-size: 12px;
   }

@@ -47,12 +47,12 @@ export const methods = [
   "UNKNOWN",
 ];
 export const colors = [
-  "#123eaa",
-  "#e91e8c",
-  "#10a783",
-  "#ffb547",
-  "#7557ce",
-  "#90a1ba",
+  "var(--qm-primary)",
+  "var(--qm-accent)",
+  "var(--qm-success)",
+  "color-mix(in srgb, var(--qm-primary) 62%, white)",
+  "color-mix(in srgb, var(--qm-accent) 55%, var(--qm-primary))",
+  "var(--qm-muted)",
 ];
 export const low = (s) =>
   s.available_quantity <= Number(s.low_stock_threshold || 0);

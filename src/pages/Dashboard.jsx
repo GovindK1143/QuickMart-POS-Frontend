@@ -646,7 +646,7 @@ function View({ data, page, filter, reload, user }) {
               {["POS", "ONLINE"]
                 .filter((c) => filter.channel === "ALL" || filter.channel === c)
                 .map((c) => (
-                  <div key={c}>
+                  <div key={c} data-channel={c}>
                     {c === "POS" ? <Monitor size={19} /> : <Globe size={19} />}{" "}
                     <b>{labels[c]}</b> · {sales.channels[c]?.count || 0} orders{" "}
                     <strong>{money(sales.channels[c]?.net)}</strong>

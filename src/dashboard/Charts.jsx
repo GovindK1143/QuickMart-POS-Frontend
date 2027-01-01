@@ -168,7 +168,7 @@ export function Breakdown({ sales }) {
           style={{
             background: all
               ? "conic-gradient(" + slices.map((x) => x.range).join(",") + ")"
-              : "#ebeff6",
+              : "var(--qm-primary-soft)",
           }}
         >
           <div>

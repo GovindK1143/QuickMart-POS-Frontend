@@ -971,7 +971,7 @@ function AdminProducts() {
 
       <section className="qm-products-summary">
         <article>
-          <span className="qm-products-summary-icon green">
+          <span className="qm-products-summary-icon total">
             <Package size={20} />
           </span>
           <div>
@@ -981,7 +981,7 @@ function AdminProducts() {
         </article>
 
         <article>
-          <span className="qm-products-summary-icon blue">
+          <span className="qm-products-summary-icon active">
             <CheckCircle2 size={20} />
           </span>
           <div>
@@ -991,7 +991,7 @@ function AdminProducts() {
         </article>
 
         <article>
-          <span className="qm-products-summary-icon orange">
+          <span className="qm-products-summary-icon inactive">
             <Power size={20} />
           </span>
           <div>
@@ -1001,7 +1001,7 @@ function AdminProducts() {
         </article>
 
         <article>
-          <span className="qm-products-summary-icon red">
+          <span className="qm-products-summary-icon low">
             <AlertCircle size={20} />
           </span>
           <div>
