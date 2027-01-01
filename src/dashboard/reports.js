@@ -1,3 +1,4 @@
+import { brandLabel } from "../brand";
 import { strToU8, zipSync } from "fflate";
 import { employeeName, storeName, stamp, labels } from "./format";
 
@@ -21,10 +22,10 @@ export function reportRows({ sales, shifts, people, stores }, filters, user) {
     "Net sales",
   ];
   const scope = [
-    user.storeName ||
+    brandLabel(user.storeName) ||
       (filters.storeId ? storeName(stores, filters.storeId) : "All stores"),
     user.role === "STORE_EMPLOYEE"
-      ? user.name
+      ? brandLabel(user.name)
       : filters.employeeId
         ? employeeName(people, filters.employeeId)
         : "All employees",
@@ -32,7 +33,7 @@ export function reportRows({ sales, shifts, people, stores }, filters, user) {
     labels[filters.method] || "All methods",
   ];
   return [
-    ["QuickMart", filters.from, filters.to, "IST"],
+    ["VillageBasket.", filters.from, filters.to, "IST"],
     scope,
     [],
     head,
@@ -49,11 +50,11 @@ export function reportRows({ sales, shifts, people, stores }, filters, user) {
     ...groups(sales.trend, (k) => (k.length === 2 ? k + ":00" : k)),
     [],
     ["Store", ...head.slice(1)],
-    ...groups(sales.stores, (k) => user.storeName || storeName(stores, k)),
+    ...groups(sales.stores, (k) => brandLabel(user.storeName) || storeName(stores, k)),
     [],
     ["Employee", ...head.slice(1)],
     ...groups(sales.employees, (k) =>
-      user.role === "STORE_EMPLOYEE" ? user.name : employeeName(people, k),
+      user.role === "STORE_EMPLOYEE" ? brandLabel(user.name) : employeeName(people, k),
     ),
     [],
     [
@@ -148,7 +149,7 @@ export function workbook(rows) {
   add("xl/_rels/workbook.xml.rels", link("worksheet", "worksheets/sheet1.xml"));
   add(
     "xl/workbook.xml",
-    `<workbook xmlns="${sheet}" xmlns:r="${rel}"><sheets><sheet name="QuickMart" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    `<workbook xmlns="${sheet}" xmlns:r="${rel}"><sheets><sheet name="VillageBasket" sheetId="1" r:id="rId1"/></sheets></workbook>`,
   );
   const cells = rows
     .map(
@@ -169,7 +170,7 @@ export function download(data, filter, user) {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     }),
   );
-  el.download = "QuickMart-" + filter.from + "-" + filter.to + ".xlsx";
+  el.download = "VillageBasket-" + filter.from + "-" + filter.to + ".xlsx";
   el.click();
   setTimeout(() => URL.revokeObjectURL(el.href), 5000);
 }

@@ -1,7 +1,7 @@
+import BrandLogo from "../components/BrandLogo";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import {
-  ShoppingCart,
   Truck,
   Store,
   Tag,
@@ -61,16 +61,7 @@ export default function Login() {
         {/* LEFT: SUPERMARKET PROMOTIONAL SECTION */}
         <section className="qm-auth-promo">
           <div className="qm-auth-brand">
-            <div className="qm-auth-brand-icon">
-              <ShoppingCart size={53} strokeWidth={2.5} />
-            </div>
-
-            <div>
-              <div className="qm-auth-brand-name">
-                Quick<span>Mart</span>
-              </div>
-              <small>Everything You Need, Just a QuickMart Away!</small>
-            </div>
+            <BrandLogo />
           </div>
 
           <div className="qm-auth-promo-copy">
@@ -136,19 +127,12 @@ export default function Login() {
         <section className="qm-auth-form-panel">
           <div className="qm-auth-card">
             <div className="qm-auth-card-brand">
-              <ShoppingCart size={53} strokeWidth={2.5} />
-
-              <div>
-                <b>
-                  Quick<span>Mart</span>
-                </b>
-                <small>Everything You Need, Just a QuickMart Away!</small>
-              </div>
+              <BrandLogo />
             </div>
 
             <div className="qm-auth-heading">
               <h2>Employee Sign In</h2>
-              <p>Access your QuickMart employee workspace</p>
+              <p>Access your VillageBasket employee workspace</p>
             </div>
 
             <form onSubmit={submit} className="qm-auth-form">
@@ -162,7 +146,7 @@ export default function Login() {
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="name@quickmart.com"
+                  placeholder="Enter your work email"
                   autoComplete="username"
                   required
                 />
@@ -224,7 +208,7 @@ export default function Login() {
             </div>
 
             <div className="qm-auth-social-note">
-              Employee access is provided by your QuickMart administrator. Your
+              Employee access is provided by your VillageBasket administrator. Your
               assigned store and permissions are verified after login.
             </div>
           </div>

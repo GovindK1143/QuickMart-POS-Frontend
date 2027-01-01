@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { money, stamp, labels } from "./format";
 import client from "../api/client";
+import { brandLabel } from "../brand";
 
 export function Dialog({ close, title, children }) {
   const ref = useRef();
@@ -70,7 +71,7 @@ export function Detail({ sale, close, reload, cashier }) {
           {details.lines.map((line, i) => (
             <div className="q-line" key={i}>
               <div>
-                <b>{line.name}</b>
+                <b>{brandLabel(line.name)}</b>
                 <small>
                   {line.quantity} × {money(line.price)}
                 </small>

@@ -1,3 +1,4 @@
+import { brandLabel } from "../brand";
 import { useEffect, useMemo, useState } from "react";
 import { useCreateDialog } from "./useCreateDialog";
 
@@ -131,7 +132,7 @@ export default function Employees() {
       if (!groups.has(key)) {
         groups.set(key, {
           id: key,
-          name: employee.storeName || "Central / Unassigned",
+          name: brandLabel(employee.storeName) || "Central / Unassigned",
           code: employee.storeCode || "—",
           employees: [],
         });
@@ -159,7 +160,7 @@ export default function Employees() {
     const text = `
       ${employee.employeeCode}
       ${employee.employeeAccountId}
-      ${employee.storeName}
+      ${brandLabel(employee.storeName)}
       ${employee.storeCode}
       ${employee.designation}
       ${employee.employmentStatus}
@@ -176,7 +177,7 @@ export default function Employees() {
   return (
     <Shell
       title="Employee management"
-      subtitle="View the QuickMart workforce by store, designation and employment status."
+      subtitle="View the VillageBasket workforce by store, designation and employment status."
     >
       <div className="employee-summary-grid">
         <div className="summary-card">
@@ -373,7 +374,7 @@ export default function Employees() {
 
             {stores.map((store) => (
               <option key={store.id} value={String(store.id)}>
-                {store.storeName}
+                {brandLabel(store.storeName)}
               </option>
             ))}
           </select>
@@ -406,7 +407,7 @@ export default function Employees() {
       <div className="panel table-panel">
         <div className="panel-head">
           <div>
-            <h3>QuickMart employees</h3>
+            <h3>VillageBasket employees</h3>
             <p>
               {filtered.length} of {rows.length} employee profiles
             </p>
@@ -434,7 +435,7 @@ export default function Employees() {
 
                   <td>{employee.employeeAccountId ?? "—"}</td>
 
-                  <td>{employee.storeName || "Central / Unassigned"}</td>
+                  <td>{brandLabel(employee.storeName) || "Central / Unassigned"}</td>
 
                   <td>
                     <span className="designation-chip">
@@ -499,7 +500,7 @@ export default function Employees() {
                 >
                   {stores.map((store) => (
                     <option key={store.id} value={store.id}>
-                      {store.storeName} ({store.storeCode})
+                      {brandLabel(store.storeName)} ({store.storeCode})
                     </option>
                   ))}
                 </select>

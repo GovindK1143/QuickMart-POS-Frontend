@@ -1,3 +1,5 @@
+import BrandLogo from "./BrandLogo";
+import { brandLabel } from "../brand";
 import { useState } from "react";
 import { Menu, ChevronRight, ShieldCheck } from "lucide-react";
 import Sidebar from "./Sidebar";
@@ -25,18 +27,21 @@ export default function Shell({ title, subtitle, children }) {
           >
             <Menu />
           </button>
+          <div className="vb-mobile-brand">
+            <BrandLogo />
+          </div>
           <span className="q-crumb">
-            QuickMart
+            VillageBasket.
             <ChevronRight size={14} />
           </span>
           <strong>{title}</strong>
           <div className="q-profile">
             <ShieldCheck size={17} />
             <div>
-              <b>{user.name}</b>
+              <b>{brandLabel(user.name)}</b>
               <small>{workspaces[user.role].title}</small>
             </div>
-            <i>{user.name?.[0]?.toUpperCase()}</i>
+            <i>{brandLabel(user.name)?.[0]?.toUpperCase()}</i>
           </div>
         </header>
         <div className="q-page">

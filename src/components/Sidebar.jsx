@@ -1,6 +1,7 @@
+import { brandLabel } from "../brand";
+import BrandLogo from "./BrandLogo";
 import { NavLink, Link } from "react-router-dom";
 import {
-  ShoppingCart,
   Boxes,
   Building2,
   LayoutDashboard,
@@ -58,10 +59,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
     <aside className={"q-side " + (mobileOpen ? "isOpen" : "")}>
       <div className="q-brand">
         <Link to={workspace.path} onClick={onClose}>
-          <i>
-            <ShoppingCart size={23} />
-          </i>
-          Quick<span>Mart</span>
+          <BrandLogo />
         </Link>
         <button
           className="q-menu"
@@ -74,7 +72,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
       <div className="q-location">
         <Store size={18} />
         <div>
-          <b>{admin ? "All stores" : user.storeName}</b>
+          <b>{admin ? "All stores" : brandLabel(user.storeName)}</b>
           <small>{workspace.title}</small>
         </div>
       </div>

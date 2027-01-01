@@ -1,3 +1,4 @@
+import { brandLabel } from "../brand";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -486,7 +487,7 @@ const downloadBulkTemplate = () => {
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = "quickmart-products-template.csv";
+  link.download = "villagebasket-products-template.csv";
 
   document.body.appendChild(link);
   link.click();
@@ -587,8 +588,8 @@ function AdminProducts() {
         if (query) {
           const searchable = [
             product.id,
-            product.name,
-            product.brand,
+            brandLabel(product.name),
+            brandLabel(product.brand),
             product.category,
             product.description,
             product.unit,
@@ -769,14 +770,14 @@ function AdminProducts() {
 
         setNotice({
           type: "success",
-          message: `Product "${payload.name}" updated successfully.`,
+          message: `Product "${brandLabel(payload.name)}" updated successfully.`,
         });
       } else {
         await createProduct(payload);
 
         setNotice({
           type: "success",
-          message: `Product "${payload.name}" added successfully.`,
+          message: `Product "${brandLabel(payload.name)}" added successfully.`,
         });
       }
 
@@ -798,7 +799,7 @@ function AdminProducts() {
     const action = nextActive ? "activate" : "deactivate";
 
     const confirmed = window.confirm(
-      `Are you sure you want to ${action} "${product.name}"?`,
+      `Are you sure you want to ${action} "${brandLabel(product.name)}"?`,
     );
 
     if (!confirmed) return;
@@ -811,7 +812,7 @@ function AdminProducts() {
 
       setNotice({
         type: "success",
-        message: `"${product.name}" has been ${nextActive ? "activated" : "deactivated"}.`,
+        message: `"${brandLabel(product.name)}" has been ${nextActive ? "activated" : "deactivated"}.`,
       });
 
       setLoading(true);
@@ -1148,7 +1149,7 @@ function AdminProducts() {
                             {product.imageUrl ? (
                               <img
                                 src={product.imageUrl}
-                                alt={product.name}
+                                alt={brandLabel(product.name)}
                                 onError={(event) => {
                                   event.currentTarget.style.display = "none";
                                 }}
@@ -1159,9 +1160,9 @@ function AdminProducts() {
                           </span>
 
                           <div>
-                            <strong>{product.name}</strong>
+                            <strong>{brandLabel(product.name)}</strong>
                             <span>
-                              {product.brand || "No brand"} · ID #{product.id}
+                              {brandLabel(product.brand) || "No brand"} · ID #{product.id}
                             </span>
                             <small>
                               {product.unit || "Unit not specified"}
@@ -1221,7 +1222,7 @@ function AdminProducts() {
                             type="button"
                             className="qm-products-action edit"
                             onClick={() => openEditForm(product)}
-                            aria-label={`Edit ${product.name}`}
+                            aria-label={`Edit ${brandLabel(product.name)}`}
                             title="Edit product"
                           >
                             <Edit3 size={16} />
@@ -1236,7 +1237,7 @@ function AdminProducts() {
                             }`}
                             disabled={updatingProductId === product.id}
                             onClick={() => handleToggleStatus(product)}
-                            aria-label={`${product.active === false ? "Activate" : "Deactivate"} ${product.name}`}
+                            aria-label={`${product.active === false ? "Activate" : "Deactivate"} ${brandLabel(product.name)}`}
                             title={
                               product.active === false
                                 ? "Activate product"
@@ -1355,7 +1356,7 @@ function AdminProducts() {
                           updateField("brand", event.target.value)
                         }
                         maxLength={100}
-                        placeholder="e.g. QuickMart Select"
+                        placeholder="e.g. VillageBasket Select"
                       />
                     </label>
 
@@ -1506,7 +1507,7 @@ function AdminProducts() {
                     </div>
 
                     <p className="qm-products-form-hint">
-                      QuickMart uses GST-inclusive selling prices. Existing
+                      VillageBasket uses GST-inclusive selling prices. Existing
                       legacy products can be updated without assigning a GST
                       rate immediately.
                     </p>
@@ -1766,8 +1767,8 @@ function AdminProducts() {
 
                       <tbody>
                         {bulkProducts.slice(0, 5).map((product, index) => (
-                          <tr key={`${product.name}-${index}`}>
-                            <td>{product.name || "Missing name"}</td>
+                          <tr key={`${brandLabel(product.name)}-${index}`}>
+                            <td>{brandLabel(product.name) || "Missing name"}</td>
                             <td>{product.category || "Missing category"}</td>
                             <td>{formatCurrency(product.sellingPrice)}</td>
                             <td>{product.stock}</td>

@@ -1,3 +1,4 @@
+import { brandLabel } from "../brand";
 import { useEffect, useMemo, useState } from "react";
 import { useCreateDialog } from "./useCreateDialog";
 
@@ -120,7 +121,7 @@ export default function Stores() {
   );
 
   const filtered = rows.filter((x) =>
-    `${x.storeCode} ${x.storeName} ${x.city} ${x.state}`
+    `${x.storeCode} ${brandLabel(x.storeName)} ${x.city} ${x.state}`
       .toLowerCase()
       .includes(query.toLowerCase()),
   );
@@ -128,7 +129,7 @@ export default function Stores() {
   return (
     <Shell
       title="Store network"
-      subtitle="Create and oversee QuickMart store locations from central operations."
+      subtitle="Create and oversee VillageBasket store locations from central operations."
     >
       <div className="store-summary-grid">
         <div className="summary-card">
@@ -140,7 +141,7 @@ export default function Stores() {
           </div>
 
           <strong>{loading ? "—" : counts.total}</strong>
-          <small>Registered QuickMart locations</small>
+          <small>Registered VillageBasket locations</small>
         </div>
 
         <div className="summary-card">
@@ -245,7 +246,7 @@ export default function Stores() {
                 </span>
               </div>
 
-              <h3>{store.storeName}</h3>
+              <h3>{brandLabel(store.storeName)}</h3>
 
               <b className="store-code">{store.storeCode}</b>
 
@@ -287,7 +288,7 @@ export default function Stores() {
           <form className="modal-card" onSubmit={submit}>
             <div className="modal-head">
               <div>
-                <h2>Add QuickMart store</h2>
+                <h2>Add VillageBasket store</h2>
                 <p>Store information and fulfilment settings</p>
               </div>
 

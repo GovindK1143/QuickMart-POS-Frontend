@@ -1474,7 +1474,7 @@ a {
   }
 }
 
-/* QuickMart management analytics */
+/* VillageBasket management analytics */
 .store-summary-grid,
 .employee-summary-grid {
   display: grid;
@@ -1759,7 +1759,7 @@ a {
   }
 }
 
-/* Role-specific QuickMart workspaces inspired by the supplied screens 12–14 */
+/* Role-specific VillageBasket workspaces inspired by the supplied screens 12–14 */
 .workspace-banner {
   position: relative;
   overflow: hidden;
@@ -2212,6 +2212,7 @@ a {
       10px/1.4 "Courier New",
       monospace !important;
   }
+  .receipt-brand .vb-logo { width: 52mm; max-width: 100%; margin: 0 auto; }
   .receipt-brand {
     text-align: center;
     font-weight: 900;
@@ -2648,7 +2649,7 @@ a {
 }
 /* =========================================================
    SUPER ADMIN WORKSPACE
-   Reference theme: Deep Navy + White + QuickMart Pink
+   Reference theme: Deep Navy + White + VillageBasket Pink
    ========================================================= */
 
 .admin-app-shell .sidebar.admin-sidebar {
@@ -3028,7 +3029,7 @@ a {
 }
 
 /* =========================================================
-   QUICKMART EMPLOYEE LOGIN
+   VILLAGEBASKET EMPLOYEE LOGIN
    Supermarket photograph + employee authentication card
    ========================================================= */
 
@@ -3097,39 +3098,11 @@ a {
   width: fit-content;
 }
 
-.qm-auth-brand-icon {
-  width: 55px;
-  height: 55px;
-  display: grid;
-  place-items: center;
-  color: var(--qm-accent);
-  flex: none;
+.qm-auth-brand .vb-logo {
+  width: min(236px, 100%);
+  padding: 6px;
+  border-radius: 14px;
 }
-
-.qm-auth-brand-name {
-  font-family: "Manrope", sans-serif;
-  font-size: clamp(25px, 2.4vw, 39px);
-  line-height: 1;
-  font-weight: 900;
-  letter-spacing: -1.7px;
-  color: var(--qm-white);
-}
-
-.qm-auth-brand-name span,
-.qm-auth-card-brand b span {
-  color: var(--qm-accent);
-}
-
-.qm-auth-brand small {
-  display: block;
-  margin-top: 6px;
-  color: var(--qm-white);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.1px;
-}
-
-/* PROMOTIONAL COPY */
 
 .qm-auth-promo-copy {
   position: relative;
@@ -3278,34 +3251,9 @@ a {
   color: var(--qm-accent);
 }
 
-.qm-auth-card-brand > svg {
-  flex: none;
-  stroke-width: 2.5;
+.qm-auth-card-brand .vb-logo {
+  width: min(280px, 100%);
 }
-
-.qm-auth-card-brand > div {
-  text-align: left;
-}
-
-.qm-auth-card-brand b {
-  display: block;
-  color: var(--qm-primary);
-  font-family: "Manrope", sans-serif;
-  font-size: clamp(28px, 2.4vw, 39px);
-  line-height: 1.05;
-  font-weight: 900;
-  letter-spacing: -1.5px;
-}
-
-.qm-auth-card-brand small {
-  display: block;
-  margin-top: 5px;
-  color: var(--qm-text);
-  font-size: 13px;
-  font-weight: 800;
-}
-
-/* LOGIN HEADING */
 
 .qm-auth-heading {
   text-align: center;

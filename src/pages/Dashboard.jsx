@@ -1,3 +1,4 @@
+import { brandLabel } from "../brand";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -765,8 +766,8 @@ export default function Dashboard({ page }) {
               {admin
                 ? filter.storeId
                   ? storeName(data?.stores, filter.storeId)
-                  : "All QuickMart stores"
-                : user.storeName}{" "}
+                  : "All VillageBasket stores"
+                : brandLabel(user.storeName)}{" "}
               ·{" "}
               {page === "inventory"
                 ? "Current stock"

@@ -1,3 +1,4 @@
+import { brandLabel } from "../brand";
 import { useEffect, useState, useCallback } from "react";
 import client from "../api/client";
 
@@ -88,7 +89,22 @@ export function useReport(filters) {
             timeout: 20000,
           })
           .then(({ data }) => {
-            if (!controller.signal.aborted) set({ params, data });
+            if (controller.signal.aborted) return;
+            const labels = (rows) =>
+              rows?.map((row) => ({ ...row, name: brandLabel(row.name) }));
+            set({
+              params,
+              data: {
+                ...data,
+                stores: data.stores?.map((s) => ({
+                  ...s,
+                  store_name: brandLabel(s.store_name),
+                })),
+                people: labels(data.people),
+                customers: labels(data.customers),
+                stock: labels(data.stock),
+              },
+            });
           })
           .catch((e) => {
             if (!controller.signal.aborted)

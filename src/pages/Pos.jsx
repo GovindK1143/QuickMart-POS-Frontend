@@ -1,3 +1,5 @@
+import BrandLogo from "../components/BrandLogo";
+import { brandLabel } from "../brand";
 import { useEffect, useRef, useState } from "react";
 import {
   Barcode,
@@ -39,9 +41,9 @@ async function openBill(storeId, storageKey) {
 function Receipt({ receipt }) {
   return (
     <div className="receipt-print">
-      <div className="receipt-brand">QUICKMART</div>
+      <div className="receipt-brand"><BrandLogo /></div>
       <div className="receipt-center">
-        {receipt.storeName}
+        {brandLabel(receipt.storeName)}
         <br />
         {receipt.storeAddress}
       </div>
@@ -54,7 +56,7 @@ function Receipt({ receipt }) {
         {receipt.items.map((item, index) => (
           <div key={index}>
             <span>
-              {item.productName} × {item.quantity}
+              {brandLabel(item.productName)} × {item.quantity}
             </span>
             <b>{fmt(item.lineTotal)}</b>
           </div>
@@ -97,7 +99,7 @@ function Receipt({ receipt }) {
       )}
       <hr />
       <div className="receipt-center">
-        Thank you for shopping with QuickMart!
+        Thank you for shopping with VillageBasket!
       </div>
     </div>
   );
@@ -297,7 +299,7 @@ export default function Pos() {
     <Shell
       title="Cashier POS / In-store billing"
       subtitle={
-        (user.storeName || "Assigned store") +
+        (brandLabel(user.storeName) || "Assigned store") +
         " · Scan, bill, collect payment and print receipts."
       }
     >
@@ -334,7 +336,7 @@ export default function Pos() {
           <div className="panel-head">
             <div>
               <h3>{sale?.transactionNumber || "New transaction"}</h3>
-              <p>Store counter · {user.storeName || "Assigned store"}</p>
+              <p>Store counter · {brandLabel(user.storeName) || "Assigned store"}</p>
             </div>
             <span className="live-pill">
               {completed
@@ -404,9 +406,9 @@ export default function Pos() {
                   <PackageSearch />
                 </div>
                 <div className="bill-product">
-                  <b>{item.productName}</b>
+                  <b>{brandLabel(item.productName)}</b>
                   <small>
-                    {item.sku || item.barcode || "QuickMart product"}
+                    {item.sku || item.barcode || "VillageBasket product"}
                   </small>
                 </div>
                 <div className="bill-qty">Qty {item.quantity}</div>

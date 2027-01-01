@@ -1,4 +1,4 @@
-/* QuickMart's storefront navy, berry and green across every employee workspace. */
+/* VillageBasket's storefront navy, berry and green across every employee workspace. */
 .q-shell,
 .q-dialog {
   color: var(--qm-text);
@@ -54,37 +54,22 @@
 }
 .q-brand {
   justify-content: space-between;
-  height: 76px;
-  min-height: 76px;
+  height: 96px;
+  min-height: 96px;
   padding: 0 8px;
 }
 .q-brand a {
-  gap: 0;
-  color: var(--qm-primary);
-  font:
-    800 25px Manrope,
-    system-ui;
-  letter-spacing: -1px;
+  width: min(100%, 210px);
+  min-width: 0;
+  margin: 0 auto;
 }
-.q-brand a span {
-  color: var(--qm-accent);
-}
-.q-brand i,
+.vb-mobile-brand { display: none; }
 .q-profile i,
 .q-metric i {
   display: grid;
   place-items: center;
   font-style: normal;
   flex: none;
-}
-.q-brand i {
-  margin-right: 10px;
-  border-radius: 11px;
-  width: 36px;
-  height: 36px;
-  background: var(--qm-primary);
-  color: var(--qm-white);
-  box-shadow: 0 4px 10px #09318d20;
 }
 .q-location {
   padding: 14px;
@@ -721,6 +706,8 @@
   }
 }
 @media (max-width: 1000px) {
+  .vb-mobile-brand { display: block; flex: 0 0 148px; }
+  .q-crumb { display: none; }
   .q-side {
     transform: translateX(-100%);
     width: min(288px, calc(100vw - 40px));
@@ -736,9 +723,7 @@
   .q-brand {
     padding-inline: 3px;
   }
-  .q-brand a {
-    font-size: 22px;
-  }
+  .q-brand a { width: min(83%, 206px); }
   .q-menu {
     display: inline-flex;
     color: var(--qm-primary);
@@ -764,6 +749,8 @@
   .q-report {
     gap: 12px;
   }
+  .vb-mobile-brand { display: block; flex: 0 0 104px; }
+  .q-top > strong { font-size: 12px; line-height: 1.15; }
   .q-crumb,
   .q-profile div,
   .q-profile svg {
