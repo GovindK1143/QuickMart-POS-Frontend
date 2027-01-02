@@ -1,3 +1,7 @@
+import { Link } from "react-router-dom";
+import { useCatalog } from "../api/useCatalog";
+import StockGrid from "../components/StockGrid";
+import { Plus, Minus, Trash2, Pause, Maximize } from "lucide-react";
 import BrandLogo from "../components/BrandLogo";
 import { brandLabel } from "../brand";
 import { useEffect, useRef, useState } from "react";
@@ -41,7 +45,9 @@ async function openBill(storeId, storageKey) {
 function Receipt({ receipt }) {
   return (
     <div className="receipt-print">
-      <div className="receipt-brand"><BrandLogo /></div>
+      <div className="receipt-brand">
+        <BrandLogo />
+      </div>
       <div className="receipt-center">
         {brandLabel(receipt.storeName)}
         <br />
@@ -120,6 +126,38 @@ export default function Pos() {
   const [receipt, setReceipt] = useState(null);
   const input = useRef(null);
   const opening = useRef(null);
+  const catalog = useCatalog();
+  const heldKey = storageKey + "_held";
+  const [held, setHeld] = useState(() => {
+    try {
+      const ids = JSON.parse(sessionStorage.getItem(heldKey));
+      return Array.isArray(ids)
+        ? ids.filter((n) => Number.isSafeInteger(n) && n > 0)
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const holdRef = useRef(null),
+    clearRef = useRef(null),
+    payRef = useRef(null);
+  useEffect(() => {
+    function keys(e) {
+      if (
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey ||
+        !["F3", "F7", "F8", "F9"].includes(e.key)
+      )
+        return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (e.key === "F3") input.current?.focus();
+      else ({ F7: holdRef, F8: clearRef, F9: payRef })[e.key].current?.click();
+    }
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, []);
 
   // Reuse the same request when React Strict Mode runs mount effects twice.
   useEffect(() => {
@@ -170,10 +208,11 @@ export default function Pos() {
     }
     if (
       editable &&
-      !window.confirm("Leave this unpaid draft and start another bill?")
+      !window.confirm("Hold this unpaid draft and start another bill?")
     )
       return;
-    sessionStorage.removeItem(storageKey);
+    if (editable) return swapDraft();
+    if (sale) sessionStorage.removeItem(storageKey);
     await startNextBill(false);
   }
 
@@ -181,7 +220,10 @@ export default function Pos() {
     setBusy(true);
     setError("");
     try {
-      if (completed || afterCheckout) sessionStorage.removeItem(storageKey);
+      if (completed || afterCheckout) {
+        sessionStorage.removeItem(storageKey);
+        catalog.refresh();
+      }
       const next = await openBill(storeId, storageKey);
       setSale(next);
       setCode("");
@@ -198,13 +240,91 @@ export default function Pos() {
     }
   }
 
-  async function add(event) {
-    event.preventDefault();
-    if (!editable || !code.trim()) return;
+  function activateDraft(next) {
+    const ids = held.filter((x) => x !== next.id && x !== sale.id);
+    if (items.length) ids.push(sale.id);
+    else sessionStorage.setItem(heldKey + "_empty", String(sale.id));
+    sessionStorage.setItem(heldKey, JSON.stringify(ids));
+    sessionStorage.setItem(storageKey, String(next.id));
+    setHeld(ids);
+    setSale(next);
+    setCode("");
+    setCash("");
+    setReference("");
+    setReceipt(null);
+  }
+  async function swapDraft(id) {
+    if (
+      !editable ||
+      (!id && !items.length) ||
+      (id && (!held.includes(id) || sale.id === id))
+    )
+      return;
     setBusy(true);
     setError("");
     try {
-      const lookup = await posApi.lookup(Number(storeId), code.trim());
+      // Reuse the empty replacement draft on a subsequent hold, after server validation.
+      const spare = !id && Number(sessionStorage.getItem(heldKey + "_empty"));
+      if (spare) sessionStorage.removeItem(heldKey + "_empty");
+      const next =
+        id || spare
+          ? await posApi.getSale(id || spare)
+          : await posApi.createSale(Number(storeId));
+      if (spare && (next.id !== spare || next.items?.length)) throw new Error();
+      if (
+        !next.id ||
+        next.id === sale.id ||
+        (id && next.id !== id) ||
+        Number(next.storeId) !== Number(storeId) ||
+        Number(next.employeeAccountId) !== Number(user.id) ||
+        next.transactionStatus !== "DRAFT" ||
+        next.paymentStatus === "SUCCESS"
+      )
+        throw new Error();
+      activateDraft(next);
+    } catch {
+      setError(
+        "Unable to verify the new draft for your account and store. Check the current bill.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function edit(itemsToChange, delta) {
+    if (!editable) return;
+    setBusy(true);
+    setError("");
+    try {
+      for (const item of itemsToChange) {
+        const quantity = Number(item.quantity) + delta;
+        const next =
+          delta && quantity > 0
+            ? await posApi.updateItem(sale.id, item.id, { quantity })
+            : await posApi.removeItem(sale.id, item.id);
+        setSale(next);
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "The bill could not be updated. Reload to review the latest quantities.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function add(event) {
+    event.preventDefault();
+    if (!editable || !code.trim()) return;
+    await addProduct();
+  }
+  async function addProduct(id) {
+    if (!editable) return;
+    setBusy(true);
+    setError("");
+    try {
+      const lookup = id
+        ? { id }
+        : await posApi.lookup(Number(storeId), code.trim());
       const product = lookup.product || lookup;
       const productId = product.productId || product.id;
       if (!productId)
@@ -277,6 +397,7 @@ export default function Pos() {
       }
       setSale(result.sale);
       setRetryPayment(null);
+      catalog.refresh();
       await loadReceipt(sale.id);
     } catch (err) {
       const status = err.response?.status;
@@ -296,13 +417,7 @@ export default function Pos() {
   }
 
   return (
-    <Shell
-      title="Cashier POS / In-store billing"
-      subtitle={
-        (brandLabel(user.storeName) || "Assigned store") +
-        " · Scan, bill, collect payment and print receipts."
-      }
-    >
+    <Shell title="POS Sale" wide>
       {(completed || receipt) && (
         <div className="receipt-success panel" role="status">
           <div>
@@ -336,8 +451,26 @@ export default function Pos() {
           <div className="panel-head">
             <div>
               <h3>{sale?.transactionNumber || "New transaction"}</h3>
-              <p>Store counter · {brandLabel(user.storeName) || "Assigned store"}</p>
+              <p>
+                Store counter · {brandLabel(user.storeName) || "Assigned store"}
+              </p>
             </div>
+            {document.fullscreenEnabled && (
+              <button
+                className="q-btn"
+                aria-label="Toggle fullscreen"
+                onClick={() => {
+                  const action = document.fullscreenElement
+                    ? document.exitFullscreen()
+                    : document.documentElement.requestFullscreen();
+                  action.catch(() =>
+                    setError("Full screen is unavailable in this browser."),
+                  );
+                }}
+              >
+                <Maximize size={16} />
+              </button>
+            )}
             <span className="live-pill">
               {completed
                 ? "Completed"
@@ -358,11 +491,12 @@ export default function Pos() {
                 value={code}
                 readOnly={!editable}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="Scan barcode or enter SKU / product name"
+                placeholder="Scan barcode or search product (F3)"
+                aria-label="Scan barcode or search products"
                 autoFocus
               />
               <button type="submit" disabled={!editable || !code.trim()}>
-                <Search size={17} /> Add item
+                <Search size={17} /> Scan
               </button>
             </div>
           </form>
@@ -385,6 +519,68 @@ export default function Pos() {
                 " Enter the original payment details to resume."}
             </div>
           )}
+          {catalog.loading ? (
+            <p>Loading products…</p>
+          ) : catalog.error ? (
+            <p role="alert">
+              {catalog.error} Barcode entry still works.{" "}
+              <button className="q-btn" onClick={catalog.refresh}>
+                Retry
+              </button>
+            </p>
+          ) : (
+            <StockGrid
+              {...catalog}
+              query={code}
+              add={addProduct}
+              storeId={storeId}
+              items={items}
+              locked={!editable}
+            />
+          )}
+          <div className="vb-bill-tools">
+            <button
+              ref={holdRef}
+              disabled={!editable || !items.length}
+              className="q-btn"
+              onClick={() => swapDraft()}
+            >
+              <Pause size={17} />
+              Hold bill (F7)
+            </button>
+            <button
+              ref={clearRef}
+              disabled={!editable || !items.length}
+              className="q-btn"
+              onClick={() => {
+                if (window.confirm("Remove all items from this draft?"))
+                  edit(items, 0);
+              }}
+            >
+              <Trash2 size={17} />
+              Clear (F8)
+            </button>
+            <Link to="/sales" className="q-btn">
+              Recent bills
+            </Link>
+          </div>
+          {!!held.length && (
+            <div className="vb-bill-tools">
+              <strong>Held in this tab</strong>
+              {held.map((id) => (
+                <button
+                  key={id}
+                  className="q-btn"
+                  disabled={!editable}
+                  onClick={() => swapDraft(id)}
+                >
+                  Resume #{id}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <aside className="panel payment-panel">
           <div className="cart-head">
             <div>
               <ShoppingCart size={18} />
@@ -403,16 +599,51 @@ export default function Pos() {
             items.map((item) => (
               <div className="bill-item" key={item.id || item.productId}>
                 <div className="product-thumb">
-                  <PackageSearch />
+                  {catalog.products.find((p) => p.id === item.productId)
+                    ?.imageUrl ? (
+                    <img
+                      src={
+                        catalog.products.find((p) => p.id === item.productId)
+                          .imageUrl
+                      }
+                      alt=""
+                    />
+                  ) : (
+                    <PackageSearch />
+                  )}
                 </div>
                 <div className="bill-product">
                   <b>{brandLabel(item.productName)}</b>
                   <small>
                     {item.sku || item.barcode || "VillageBasket product"}
                   </small>
+                  <div className="vb-bill-qty">
+                    <button
+                      aria-label={"Decrease " + brandLabel(item.productName)}
+                      disabled={!editable}
+                      onClick={() => edit([item], -1)}
+                    >
+                      <Minus size={14} />
+                    </button>
+                    {item.quantity}
+                    <button
+                      aria-label={"Increase " + brandLabel(item.productName)}
+                      disabled={!editable}
+                      onClick={() => edit([item], 1)}
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
                 </div>
-                <div className="bill-qty">Qty {item.quantity}</div>
                 <b>{fmt(item.lineTotal ?? item.netAmountInclusive)}</b>
+                <button
+                  aria-label={"Remove " + brandLabel(item.productName)}
+                  disabled={!editable}
+                  className="vb-remove"
+                  onClick={() => edit([item], 0)}
+                >
+                  <Trash2 size={16} />
+                </button>
               </div>
             ))
           ) : (
@@ -424,22 +655,23 @@ export default function Pos() {
               <span>Scan a barcode or search by SKU to add products.</span>
             </div>
           )}
-          <div className="bill-total">
-            <span>Bill total</span>
-            <strong>{fmt(total)}</strong>
-          </div>
-        </div>
-        <aside className="panel payment-panel">
-          <div className="panel-head">
-            <div>
-              <h3>Payment</h3>
-              <p>
-                {completed
-                  ? "Payment recorded"
-                  : "Review and complete this sale"}
-              </p>
+          {items.length > 0 && (
+            <div className="vb-totals">
+              <div>
+                Subtotal<b>{fmt(sale.subtotal)}</b>
+              </div>
+              <div>
+                Discount
+                <b>
+                  {sale.discountAmount > 0 ? "−" : ""}
+                  {fmt(sale.discountAmount)}
+                </b>
+              </div>
+              <div>
+                GST included<b>{fmt(sale.taxAmount)}</b>
+              </div>
             </div>
-          </div>
+          )}
           <div className="amount-due">
             <small>{completed || pending ? "BILL TOTAL" : "AMOUNT DUE"}</small>
             <strong>{fmt(total)}</strong>
@@ -498,6 +730,7 @@ export default function Pos() {
               )}
               <button
                 className="primary-btn full checkout-btn"
+                ref={payRef}
                 disabled={!canCheckout}
                 onClick={checkout}
               >
@@ -505,7 +738,7 @@ export default function Pos() {
                   ? "Processing..."
                   : pending
                     ? "Retry checkout"
-                    : "Complete sale"}{" "}
+                    : "Pay & Complete (F9)"}{" "}
                 <ArrowRight size={17} />
               </button>
             </>

@@ -1,3 +1,6 @@
+import Portal from "./pages/Portal";
+import Settings from "./pages/Settings";
+import Products from "./pages/Products";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { useAuth } from "./auth/useAuth";
@@ -16,6 +19,7 @@ function RoutesView() {
   if (!workspace)
     return (
       <Routes>
+        <Route path="/portal" element={<Portal />} />
         <Route path="/login" element={<Login />} />
         <Route path="*" element={<Navigate replace to="/login" />} />
       </Routes>
@@ -41,6 +45,8 @@ function RoutesView() {
           element={<Dashboard key={user.id + page} page={page} />}
         />
       ))}
+      <Route path="/settings" element={<Settings />} />
+      {!admin && <Route path="/products" element={<Products />} />}
       {cashier && <Route path="/pos" element={<Pos key={user.id} />} />}
       {admin && (
         <>

@@ -13,6 +13,8 @@ export function offsetDay(day, delta) {
 export function range(period, today = localDay()) {
   let from = today,
     to = today;
+  if (period === "Last 7 days") from = offsetDay(today, -6);
+  if (period === "Last 30 days") from = offsetDay(today, -29);
   if (period === "Yesterday") from = to = offsetDay(today, -1);
   if (period === "This week")
     from = offsetDay(today, -((new Date(today).getUTCDay() + 6) % 7));

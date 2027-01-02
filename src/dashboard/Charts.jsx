@@ -62,7 +62,7 @@ export function Metrics({ sales, drawer, cashier }) {
   );
 }
 
-export function Trend({ sales, filter }) {
+export function Trend({ sales, filter, color }) {
   const [focus, select] = useState();
   const hourly = filter.from === filter.to;
   const days = hourly
@@ -80,13 +80,21 @@ export function Trend({ sales, filter }) {
   const highest = Math.max(...points.map((p) => p.gross || 0), 0),
     unit = 10 ** Math.max(0, Math.floor(Math.log10(highest || 1)) - 1),
     max = Math.ceil((highest || 4) / (unit * 4)) * unit * 4;
+  const line = points
+    .map((p, i) =>
+      [
+        ((i + 0.5) * 100) / days,
+        100 - ((Number(p.gross) || 0) * 100) / max,
+      ].join(","),
+    )
+    .join(" ");
   const trans = points.find((p) => p.key === focus);
   return (
     <section className="q-box q-trend">
       <div className="q-flex">
         <h2>{hourly ? "Hourly" : "Daily"} sales</h2>
         <small>
-          <span className="q-key" />
+          <span className="q-key" style={{ backgroundColor: color }} />
           Gross sales
         </small>
       </div>
@@ -111,6 +119,35 @@ export function Trend({ sales, filter }) {
               <small>{money((max * i) / 4)}</small>
             </div>
           ))}
+          {color && (
+            <svg
+              className="vb-area"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="sales-tint" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stopColor={color} stopOpacity=".35" />
+                  <stop offset="1" stopColor={color} stopOpacity=".02" />
+                </linearGradient>
+              </defs>
+              <polygon
+                points={
+                  50 / days + ",100 " + line + " " + (100 - 50 / days) + ",100"
+                }
+                fill="url(#sales-tint)"
+              />
+              <polyline
+                points={line}
+                stroke={color}
+                fill="none"
+                strokeWidth="2.8"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          )}
           {points.map(({ key, label, gross }, i) => (
             <button
               aria-label={label + " " + money(gross)}
@@ -120,7 +157,17 @@ export function Trend({ sales, filter }) {
               onFocus={() => select(key)}
               onBlur={() => select()}
             >
-              <i style={{ height: ((gross || 0) / max) * 100 + "%" }} />
+              {color ? (
+                <span
+                  className="vb-point"
+                  style={{
+                    bottom: ((gross || 0) / max) * 100 + "%",
+                    background: color,
+                  }}
+                />
+              ) : (
+                <i style={{ height: ((gross || 0) / max) * 100 + "%" }} />
+              )}
               {i % Math.ceil(days / 7) === 0 && <small>{label}</small>}
             </button>
           ))}

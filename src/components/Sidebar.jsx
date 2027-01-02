@@ -17,6 +17,7 @@ import {
   CreditCard,
   Plus,
   X,
+  Settings,
 } from "lucide-react";
 import { useAuth } from "../auth/useAuth";
 import { workspaces } from "../auth/workspace";
@@ -29,16 +30,17 @@ export default function Sidebar({ mobileOpen, onClose }) {
     [
       "Workspace",
       [
-        [workspace.path, "Overview", LayoutDashboard],
-        ["/sales", cashier ? "Sales history" : "Sales & orders", Receipt],
+        [workspace.path, "Dashboard", LayoutDashboard],
+        ["/sales", cashier ? "My bills" : "Sales & orders", Receipt],
         ...(cashier
           ? [["/drawer", "Cash drawer", Wallet]]
           : [
               ["/payments", "Payments", CreditCard],
-              ["/team", "Team performance", Users],
+              ["/team", admin ? "Team performance" : "Store staff", Users],
               ["/inventory", "Inventory", Boxes],
             ]),
-        ["/reports", "Reports", ChartNoAxesCombined],
+        ...(!admin ? [["/products", "Products & stock", Package]] : []),
+        ["/reports", "Reports & analytics", ChartNoAxesCombined],
       ],
     ],
     ...(admin
@@ -47,7 +49,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
             "Management",
             [
               ["/stores", "Stores", Building2],
-              ["/employees", "Employees", UserRoundCog],
+              ["/employees", "Users & roles", UserRoundCog],
               ["/customers", "Customers", ContactRound],
               ["/products", "Products", Package],
             ],
@@ -79,7 +81,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
       {cashier && (
         <Link className="q-cta" to="/pos" onClick={onClose}>
           <Plus size={18} />
-          New sale
+          POS Sale
         </Link>
       )}
       <nav>
@@ -94,6 +96,10 @@ export default function Sidebar({ mobileOpen, onClose }) {
             ))}
           </div>
         ))}
+        <NavLink to="/settings" onClick={onClose}>
+          <Settings size={18} />
+          {cashier ? "My profile" : admin ? "Settings" : "Store settings"}
+        </NavLink>
       </nav>
       <div className="q-bottom">
         <button onClick={logout}>

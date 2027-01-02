@@ -1,10 +1,10 @@
+import Overview from "../dashboard/Overview";
 import { brandLabel } from "../brand";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   RefreshCw,
   ArrowUpRight,
-  ArrowRight,
   Printer,
   Download,
   Search,
@@ -123,6 +123,8 @@ function Filters({ filter, update, data, admin, cashier, page }) {
             {[
               "Today",
               "Yesterday",
+              "Last 7 days",
+              "Last 30 days",
               "This week",
               "This month",
               "Last month",
@@ -631,7 +633,17 @@ function View({ data, page, filter, reload, user }) {
     );
   return (
     <>
-      <Metrics sales={sales} drawer={drawer} cashier={cashier} />
+      {summary ? (
+        <Overview
+          data={data}
+          filter={filter}
+          admin={admin}
+          cashier={cashier}
+          open={open}
+        />
+      ) : (
+        <Metrics sales={sales} drawer={drawer} cashier={cashier} />
+      )}
       {sales.pendingCount > 0 && (
         <div className="q-message">
           <AlertTriangle size={18} />
@@ -640,7 +652,7 @@ function View({ data, page, filter, reload, user }) {
           payment.
         </div>
       )}
-      {(summary || report || pay) && (
+      {(report || pay) && (
         <>
           {!cashier && (
             <div className="q-channels">
@@ -660,17 +672,6 @@ function View({ data, page, filter, reload, user }) {
             <Breakdown sales={sales} />
           </div>
         </>
-      )}
-      {summary && cashier && (
-        <Link to="/drawer" className="q-drawer-link">
-          <b>{drawer.id ? "Manage shift #" + drawer.id : "Set opening cash"}</b>{" "}
-          <span>
-            {drawer.id
-              ? "Review cash movements and close your drawer"
-              : "Your first payment otherwise opens a shift with ₹0."}
-          </span>
-          <ArrowRight size={16} />
-        </Link>
       )}
       {(pay || report) && <Reconcile sales={sales} filter={filter} />}
       {summary && !cashier && (
@@ -703,21 +704,23 @@ function View({ data, page, filter, reload, user }) {
           </Link>
         </div>
       )}
-      {admin && (summary || report) && <Stores data={data} filter={filter} />}
-      {!cashier && (summary || report) && filter.channel !== "ONLINE" && (
+      {admin && report && <Stores data={data} filter={filter} />}
+      {!cashier && report && filter.channel !== "ONLINE" && (
         <Team data={data} filter={filter} compact={summary} />
       )}
-      {!cashier && summary && <Inventory data={data} compact />}
+
       {report && filter.channel !== "ONLINE" && (
         <Shifts data={data} personal={cashier} />
       )}
-      <History
-        data={data}
-        open={open}
-        compact={summary}
-        personal={cashier}
-        print={report}
-      />
+      {!summary && (
+        <History
+          data={data}
+          open={open}
+          compact={summary}
+          personal={cashier}
+          print={report}
+        />
+      )}
       {sale && (
         <Detail
           sale={sale}
@@ -735,7 +738,13 @@ export default function Dashboard({ page }) {
     cashier = user.role === "STORE_EMPLOYEE",
     title = titles[page] || workspaces[user.role].heading;
   const [filter, set] = useState(() => ({
-    ...range("Today"),
+    ...range(
+      page === "overview" && !cashier
+        ? admin
+          ? "Last 30 days"
+          : "Last 7 days"
+        : "Today",
+    ),
     method: "ALL",
     channel:
       cashier || page === "team"
@@ -757,7 +766,7 @@ export default function Dashboard({ page }) {
   }, []);
   const { data, error, reload, live } = useReport(filter);
   return (
-    <Shell title={title}>
+    <Shell title={title} data={data}>
       <div className="q-report">
         <div className="q-title">
           <div>

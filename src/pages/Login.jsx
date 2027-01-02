@@ -1,27 +1,28 @@
 import BrandLogo from "../components/BrandLogo";
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate, Link } from "react-router-dom";
 import {
-  Truck,
+  Crown,
   Store,
-  Tag,
-  Leaf,
+  UserRound,
   Mail,
   LockKeyhole,
   Eye,
   EyeOff,
   ArrowRight,
-  ShieldCheck,
 } from "lucide-react";
 
 import { useAuth } from "../auth/useAuth";
-import {workspaces} from "../auth/workspace";
+import { workspaces } from "../auth/workspace";
 
 export default function Login() {
   const { user, login, busy } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(
+    () => localStorage.getItem("vb_work_email") || "",
+  );
+  const [remember, setRemember] = useState(Boolean(email));
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -45,6 +46,8 @@ export default function Login() {
       }
 
       // Existing dashboard routing handles role-based workspace selection.
+      if (remember) localStorage.setItem("vb_work_email", email.trim());
+      else localStorage.removeItem("vb_work_email");
       navigate(workspaces[role].path, { replace: true });
     } catch (err) {
       setError(
@@ -56,164 +59,100 @@ export default function Login() {
   }
 
   return (
-    <main className="qm-auth-page">
-      <div className="qm-auth-layout">
-        {/* LEFT: SUPERMARKET PROMOTIONAL SECTION */}
-        <section className="qm-auth-promo">
-          <div className="qm-auth-brand">
-            <BrandLogo />
-          </div>
-
-          <div className="qm-auth-promo-copy">
-            <span className="qm-auth-eyebrow">EMPLOYEE OPERATIONS</span>
-
-            <h1>
-              Your Neighborhood
-              <br />
-              Supermarket
-              <br />
-              <span>Now Online!</span>
-            </h1>
-
-            <div className="qm-auth-pink-underline" />
-
-            <div className="qm-auth-features">
-              <div className="qm-auth-feature">
-                <span>
-                  <Truck />
-                </span>
-                <div>
-                  <b>Connected Operations</b>
-                  <small>One platform for every store</small>
-                </div>
-              </div>
-
-              <div className="qm-auth-feature">
-                <span>
-                  <Store />
-                </span>
-                <div>
-                  <b>In-Store Shopping (POS)</b>
-                  <small>Quick billing &amp; GST invoices</small>
-                </div>
-              </div>
-
-              <div className="qm-auth-feature">
-                <span>
-                  <Tag />
-                </span>
-                <div>
-                  <b>Great Offers</b>
-                  <small>Daily deals and discounts</small>
-                </div>
-              </div>
-
-              <div className="qm-auth-feature">
-                <span>
-                  <Leaf />
-                </span>
-                <div>
-                  <b>Fresh &amp; Quality Products</b>
-                  <small>Groceries, essentials and more</small>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="qm-auth-bottom-curve" />
-        </section>
-
-        {/* RIGHT: EMPLOYEE LOGIN */}
-        <section className="qm-auth-form-panel">
-          <div className="qm-auth-card">
-            <div className="qm-auth-card-brand">
+    <main className="vb-staff-login">
+      <aside aria-hidden="true" className="vb-staff-photo">
+        <div>
+          <img src="/employee.webp" alt="" fetchPriority="high" />
+        </div>
+      </aside>
+      <section>
+        <div className="vb-staff-wrap">
+          <div className="vb-staff-logo">
+            <Link to="/portal" aria-label="VillageBasket employee portal">
               <BrandLogo />
-            </div>
-
-            <div className="qm-auth-heading">
-              <h2>Employee Sign In</h2>
-              <p>Access your VillageBasket employee workspace</p>
-            </div>
-
-            <form onSubmit={submit} className="qm-auth-form">
-              <label htmlFor="qm-employee-email">Work Email</label>
-
-              <div className="qm-auth-input">
-                <Mail size={20} />
-
-                <input
-                  id="qm-employee-email"
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="Enter your work email"
-                  autoComplete="username"
-                  required
-                />
-              </div>
-
-              <label htmlFor="qm-employee-password">Password</label>
-
-              <div className="qm-auth-input">
-                <LockKeyhole size={20} />
-
-                <input
-                  id="qm-employee-password"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
-                  required
-                />
-
-                <button
-                  type="button"
-                  className="qm-auth-eye"
-                  onClick={() => setShowPassword((value) => !value)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
-              </div>
-
-              <div className="qm-auth-options">
-                <span className="qm-auth-secure-note">
-                  <ShieldCheck size={15} />
-                  Protected employee access
-                </span>
-
-                <span className="qm-auth-coming-soon">
-                  Administrator managed
-                </span>
-              </div>
-
-              {error && (
-                <div className="qm-auth-error" role="alert">
-                  {error}
-                </div>
-              )}
-
-              <button type="submit" className="qm-auth-submit" disabled={busy}>
-                {busy ? "Signing in..." : "Sign in securely"}
-
-                {!busy && <ArrowRight size={19} />}
-              </button>
-            </form>
-
-            <div className="qm-auth-social-divider">
-              <span />
-              <small>Secure employee access</small>
-              <span />
-            </div>
-
-            <div className="qm-auth-social-note">
-              Employee access is provided by your VillageBasket administrator. Your
-              assigned store and permissions are verified after login.
-            </div>
+            </Link>
           </div>
-        </section>
-      </div>
+          <h1>Employee Login</h1>
+          <p>Access your dashboard</p>
+          <form onSubmit={submit}>
+            <label>
+              <Mail />
+              <input
+                type="email"
+                autoComplete="username"
+                placeholder="Work email"
+                aria-label="Work email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <label>
+              <LockKeyhole />
+              <input
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="Password"
+                aria-label="Password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <Eye /> : <EyeOff />}
+              </button>
+            </label>
+            <div className="vb-staff-remember">
+              <input
+                type="checkbox"
+                id="remember"
+                checked={remember}
+                onChange={() => setRemember(!remember)}
+              />
+              <label htmlFor="remember">Remember my email</label>
+            </div>
+            {error && <div role="alert">{error}</div>}
+            <button type="submit" disabled={busy}>
+              {busy ? "Signing in…" : "Login"}
+              <ArrowRight />
+            </button>
+          </form>
+          <details>
+            <summary>
+              Need help? <b>Contact Admin</b>
+            </summary>
+            <p>
+              Ask your store manager or VillageBasket administrator to verify
+              your assigned email, store and account status or reset your
+              password.
+            </p>
+          </details>
+          <div className="vb-roles" aria-label="Supported roles">
+            <span>
+              <Crown />
+              Super Admin
+            </span>
+            <span>
+              <Store />
+              Store Manager
+            </span>
+            <span>
+              <UserRound />
+              Store Employee
+            </span>
+          </div>
+        </div>
+        <svg viewBox="0 0 110 92" aria-hidden="true">
+          <path
+            fill="#16A34A"
+            d="M53 88Q26 46 49 9Q83 30 53 88M53 89Q58 45 109 44Q95 85 53 89M47 87Q6 86 2 48Q37 51 47 87"
+          />
+        </svg>
+      </section>
     </main>
   );
 }
